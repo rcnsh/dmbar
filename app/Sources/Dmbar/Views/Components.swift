@@ -23,21 +23,30 @@ struct Avatar: View {
     var seed: String
     var size: CGFloat = 40
 
+    /// The picture fetched here, keyed by its URL so a changed URL drops it.
+    @State private var loaded: (url: String, image: NSImage)?
+
+    private var link: URL? { url.isEmpty ? nil : URL(string: url) }
+
     var body: some View {
+        // From the shared cache, so a picture the list already showed is
+        // there on the first frame. AsyncImage started empty each time and
+        // the picture arrived mid-slide, moving on its own.
+        let image = loaded.flatMap { $0.url == url ? $0.image : nil } ?? link.flatMap(ImageCache.shared.cached)
         ZStack {
             placeholder
-            if let u = URL(string: url), !url.isEmpty {
-                AsyncImage(url: u) { image in
-                    image.resizable().scaledToFill()
-                } placeholder: {
-                    Color.clear
-                }
+            if let image {
+                Image(nsImage: image).resizable().scaledToFill()
             }
         }
         .frame(width: size, height: size)
         .clipShape(.circle)
         .overlay(Circle().strokeBorder(.white.opacity(0.12), lineWidth: 0.5))
         .accessibilityHidden(true)
+        .task(id: url) {
+            guard let link, ImageCache.shared.cached(link) == nil else { return }
+            if let image = await ImageCache.shared.image(for: link) { loaded = (url, image) }
+        }
     }
 
     private var placeholder: some View {
