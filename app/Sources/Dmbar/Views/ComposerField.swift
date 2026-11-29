@@ -103,6 +103,8 @@ struct ComposerField: NSViewRepresentable {
         view.isAutomaticQuoteSubstitutionEnabled = false
         view.isAutomaticDashSubstitutionEnabled = false
         view.isAutomaticTextReplacementEnabled = false
+        // No Writing Tools button at the caret: DMs are too short for it.
+        view.writingToolsBehavior = .none
         view.setAccessibilityLabel(placeholder)
         composer.view = view
         composer.sync()
