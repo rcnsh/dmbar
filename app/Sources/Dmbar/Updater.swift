@@ -58,7 +58,8 @@ final class Updater: NSObject, SPUUpdaterDelegate, SPUStandardUserDriverDelegate
     /// Call when something of dmbar's closes: installs a waiting update if
     /// nothing else is still open.
     func idle() {
-        guard let installNow, !busy() else { return }
+        // Turned off after the download: it waits for the next quit instead.
+        guard let installNow, installsAutomatically, !busy() else { return }
         self.installNow = nil
         log.notice("installing the downloaded update")
         installNow()

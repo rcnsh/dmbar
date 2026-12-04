@@ -18,6 +18,8 @@
 #   NOTES           a Markdown file of release notes (default: the feat and
 #                   fix commits since the last release)
 set -eu
+# NOTES is read after the cd below, so make it absolute first.
+case "${NOTES:-}" in "" | /*) ;; *) NOTES="$(pwd)/$NOTES" ;; esac
 cd "$(dirname "$0")/.."
 ROOT=$(pwd)
 
@@ -37,6 +39,7 @@ ZIP="dmbar-$VERSION.zip"
 git fetch -q origin main --tags
 [ "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)" ] || die "main doesn't match origin/main"
 git rev-parse -q --verify "refs/tags/$TAG" >/dev/null && die "$TAG already exists"
+[ -z "${NOTES:-}" ] || [ -s "$NOTES" ] || die "NOTES file $NOTES is missing or empty"
 gh auth status >/dev/null 2>&1 || die "gh isn't logged in"
 xcrun notarytool history --keychain-profile "$NOTARY_PROFILE" >/dev/null 2>&1 ||
   die "notarytool can't use the keychain profile $NOTARY_PROFILE: is the screen locked? Otherwise: xcrun notarytool store-credentials $NOTARY_PROFILE"
@@ -99,8 +102,12 @@ import html, re, sys
 from email.utils import formatdate
 out, version, build, minos, sig, notes, url, page = sys.argv[1:]
 attrs = dict(re.findall(r'(sparkle:edSignature|length)="([^"]+)"', sig))
-items = [l[2:].strip() for l in open(notes) if l.startswith("- ")]
-desc = "<ul>" + "".join(f"<li>{html.escape(i)}</li>" for i in items) + "</ul>"
+text = open(notes).read()
+items = [l[2:].strip() for l in text.splitlines() if l.startswith(("- ", "* "))]
+if items:
+    desc = "<ul>" + "".join(f"<li>{html.escape(i)}</li>" for i in items) + "</ul>"
+else:
+    desc = "".join(f"<p>{html.escape(p.strip())}</p>" for p in text.split("\n\n") if p.strip())
 open(out, "w").write(f"""<?xml version="1.0" encoding="utf-8"?>
 <rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
   <channel>
