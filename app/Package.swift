@@ -12,9 +12,15 @@ import PackageDescription
 let package = Package(
     name: "Dmbar",
     platforms: [.macOS(.v26)],
+    dependencies: [
+        // Exact, so the sign_update that app/release.sh hands the update key
+        // to is the one Package.resolved names.
+        .package(url: "https://github.com/sparkle-project/Sparkle", exact: "2.10.1")
+    ],
     targets: [
         .executableTarget(
             name: "Dmbar",
+            dependencies: [.product(name: "Sparkle", package: "Sparkle")],
             path: "Sources/Dmbar",
             swiftSettings: [.defaultIsolation(MainActor.self)]
         ),

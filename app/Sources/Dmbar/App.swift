@@ -71,6 +71,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
 
         refreshStatusItem()
         model.start()
+        startUpdater()
         // For working on the app: open the popover without a click.
         if ProcessInfo.processInfo.environment["DMBAR_SHOW"] != nil {
             Task {
@@ -89,6 +90,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
 
     func applicationWillTerminate(_ notification: Notification) {
         model.stop()
+    }
+
+    /// Updates install while nothing of dmbar is on screen: not the popover,
+    /// the login window, or Sparkle's own windows. Each closing window is a
+    /// chance; the check runs after it has gone.
+    private func startUpdater() {
+        let updater = model.updater
+        updater.busy = { [weak self] in
+            guard let self else { return false }
+            return self.popover.isShown || NSApp.windows.contains { $0.isVisible && $0.level == .normal }
+        }
+        NotificationCenter.default.addObserver(forName: NSWindow.willCloseNotification, object: nil, queue: .main) { _ in
+            Task { @MainActor in updater.idle() }
+        }
+        updater.start()
     }
 
     /// Re-registers the global shortcut whenever the setting changes.
@@ -194,6 +210,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
             self?.model.route = .settings
             self?.show()
         })
+        if model.updater.running {
+            menu.addItem(ActionItem("Check for Updates…") { [weak self] in self?.model.updater.checkNow() })
+        }
         menu.addItem(.separator())
         menu.addItem(ActionItem("Quit dmbar", key: "q") { NSApp.terminate(nil) })
         return menu
@@ -257,6 +276,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
     func popoverDidClose(_ notification: Notification) {
         model.popoverVisible = false
         anchor?.orderOut(nil)
+        model.updater.idle()
     }
 }
 

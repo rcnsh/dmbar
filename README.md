@@ -14,7 +14,7 @@
 <p align="center"><sub>Screenshots use the built-in demo inbox: the people and messages are made up.</sub></p>
 
 > [!WARNING]
-> dmbar uses Instagram's unofficial web protocol, which Instagram's terms don't allow. The account can be challenged or locked. It is a personal project, not affiliated with Instagram or Meta, and there are no release builds: you build it yourself.
+> dmbar uses Instagram's unofficial web protocol, which Instagram's terms don't allow. The account can be challenged or locked. It is a personal project, not affiliated with Instagram or Meta.
 
 ## What it does
 
@@ -33,7 +33,11 @@ Not there yet: starting a new conversation, message requests and sending media.
 
 ## Install
 
-You need an Apple silicon Mac on macOS 26 or newer, Go 1.26 or newer and Xcode 26 or newer.
+You need an Apple silicon Mac on macOS 26 or newer.
+
+Download `dmbar-<version>.zip` from the [latest release](https://github.com/rcnsh/dmbar/releases/latest), unzip it and move `dmbar.app` to Applications. Builds are signed and notarised, and dmbar updates itself.
+
+To build it yourself instead, you need Go 1.26 or newer and Xcode 26 or newer:
 
 ```sh
 git clone https://github.com/rcnsh/dmbar

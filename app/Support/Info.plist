@@ -31,5 +31,17 @@
 	</dict>
 	<key>NSHumanReadableCopyright</key>
 	<string>AGPL-3.0. Not affiliated with Instagram.</string>
+	<key>SUAutomaticallyUpdate</key>
+	<true/>
+	<key>SUEnableAutomaticChecks</key>
+	<true/>
+	<key>SUFeedURL</key>
+	<string>https://github.com/rcnsh/dmbar/releases/latest/download/appcast.xml</string>
+	<key>SUPublicEDKey</key>
+	<string>W4PH7JngkFvwO8w2q3mNui7rWTEzzIvuowjbK3HLQBg=</string>
+	<key>SUScheduledCheckInterval</key>
+	<integer>21600</integer>
+	<key>SUVerifyUpdateBeforeExtraction</key>
+	<true/>
 </dict>
 </plist>
