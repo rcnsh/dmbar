@@ -1,3 +1,11 @@
+// dmbar — Instagram DMs in the macOS menu bar.
+// Copyright (C) 2026 Jacob Wiltshire
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published
+// by the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version. See LICENSE.
+
 import SwiftUI
 
 /// The popover's content: one screen at a time, sliding between them.
