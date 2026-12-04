@@ -1,4 +1,4 @@
-.PHONY: build run demo test check app install app-demo
+.PHONY: build run demo test check app install app-demo release
 
 # Builds the daemon into bin/dmbard.
 build:
@@ -38,3 +38,8 @@ install:
 app-demo: app
 	-pkill -x Dmbar
 	DMBAR_DEMO=1 DMBAR_SHOW=1 app/build/dmbar.app/Contents/MacOS/Dmbar
+
+# Builds, notarises and publishes a release with its Sparkle appcast:
+# make release VERSION=1.2.0. See app/release.sh for what it needs.
+release:
+	app/release.sh $(VERSION)

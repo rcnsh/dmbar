@@ -50,6 +50,7 @@ struct SettingsView: View {
                             ShortcutRecorder(shortcut: $settings.shortcut)
                         }
                     }
+                    updates
                     Button("Quit dmbar") { NSApp.terminate(nil) }
                         .buttonStyle(.glass)
                         .keyboardShortcut("q")
@@ -62,6 +63,26 @@ struct SettingsView: View {
             }
             .scrollIndicators(.never)
         }
+    }
+
+    private var updates: some View {
+        let updater = model.updater
+        return Card("Updates") {
+            ToggleRow("Install automatically", "Updates install while the popover is closed. When off, dmbar asks first.",
+                      isOn: Binding(get: { updater.installsAutomatically }, set: { updater.setInstallsAutomatically($0) }))
+            Divider()
+            HStack {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Check for updates")
+                    Text("dmbar also checks every six hours.").font(.caption).foregroundStyle(.secondary)
+                }
+                Spacer()
+                Button("Check Now") { updater.checkNow() }
+                    .buttonStyle(.glass)
+            }
+        }
+        // Off in the demo and outside an app bundle, where Sparkle isn't started.
+        .disabled(!updater.running)
     }
 
     @ViewBuilder private var account: some View {

@@ -1,6 +1,6 @@
 # dmbar
 
-Instagram DMs in the macOS menu bar. Personal tool for one user and one account, installed on his Mac only: no notarisation, no updater, no release builds. The repo is public (github.com/rcnsh/dmbar), so nothing in it may hold real account data: tests, docs and screenshots use the made-up inbox in `internal/fake`. README screenshots are in `docs/screenshots`; retake them with `make app-demo` and the window capture below when the UI changes visibly. The Go daemon `dmbard` is at the root; the Swift app is in `app/`. README.md has the layout and what v1 covers.
+Instagram DMs in the macOS menu bar. Personal tool for one user and one account. Releases are notarised builds on GitHub Releases that update themselves with Sparkle; see "Releases" below. The repo is public (github.com/rcnsh/dmbar), so nothing in it may hold real account data: tests, docs and screenshots use the made-up inbox in `internal/fake`. README screenshots are in `docs/screenshots`; retake them with `make app-demo` and the window capture below when the UI changes visibly. The Go daemon `dmbard` is at the root; the Swift app is in `app/`. README.md has the layout and what v1 covers.
 
 ## Before finishing a change
 
@@ -20,6 +20,17 @@ To screenshot the popover, capture its window only, never the screen: find the w
 - `:shortcode:` names and the picker's emoji come from GitHub's gemoji. `EmojiData.swift` is generated: rerun `app/Support/make-emoji.sh` to update it, never edit it.
 - Photos load straight from Instagram's CDN (no login needed) into `ImageCache`, in memory only. The URLs expire, which is fine while history is fetched fresh each launch. A file opened in Preview goes to `$TMPDIR/dmbar-opened`, emptied on first use each run; Save to Downloads is the only lasting copy.
 - Read receipts off: opening a conversation records the newest message's time in `Inbox.seenMs` (saved in UserDefaults) and tells Instagram nothing. The unread mark is `thread.unread && newest > seen`.
+
+- Sparkle lives in `Updater.swift`, owned by `AppModel`. It downloads updates in the background and installs one as soon as the popover and every normal window are closed, since a menu bar app is rarely quit. It is off in the demo and outside a bundle; `DMBAR_APPCAST=<url>` points it at another feed and turns it on in the demo, which is how to try an update end to end against a local `python3 -m http.server`.
+
+## Releases
+
+`make release VERSION=X.Y.Z` (`app/release.sh`) runs on the Mac from a clean `main` that matches origin, with the screen unlocked. It runs `make check`, builds with a secure timestamp, notarises with the `terminus-notary` keychain profile (the Apple team's credentials, shared with terminus), staples, signs the zip with Sparkle's key and publishes the zip and `appcast.xml` with `gh release create`. The app reads `releases/latest/download/appcast.xml`, so the newest non-draft, non-prerelease release is the feed.
+
+- The build number Sparkle compares is `git rev-list --count HEAD`, so a build from `main` never offers the release it came after.
+- Sparkle's private key is in the login keychain under account `dmbar` (made by `generate_keys --account dmbar`; Sparkle's tools are in `app/.build/artifacts/sparkle/Sparkle/bin`). Losing it means installed copies can't update: export it with `generate_keys --account dmbar -x <file>` to back it up. Its public half is `SUPublicEDKey` in `Info.plist`.
+- Sparkle is pinned exactly in `Package.swift`, so the `sign_update` given the key is the one `Package.resolved` names. Upgrade it on purpose.
+- The Developer ID certificate expires on 1 Feb 2027. Make a new one (Xcode → Settings → Accounts → Manage Certificates) before then, or releases stop signing.
 
 ## Rules
 

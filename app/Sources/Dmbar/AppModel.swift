@@ -27,6 +27,7 @@ nonisolated struct Viewing: Hashable, Sendable {
 @Observable
 final class AppModel {
     let settings: Settings
+    let updater = Updater()
     private(set) var inbox = Inbox()
     var route: Route = .list
     /// Whether the popover is on screen. Reading a conversation only counts
