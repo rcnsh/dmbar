@@ -30,7 +30,7 @@ To screenshot the popover, capture its window only, never the screen: find the w
 - The build number Sparkle compares is `git rev-list --count HEAD`, so a build from `main` never offers the release it came after.
 - Sparkle's private key is in the login keychain under account `dmbar` (made by `generate_keys --account dmbar`; Sparkle's tools are in `app/.build/artifacts/sparkle/Sparkle/bin`). Losing it means installed copies can't update: export it with `generate_keys --account dmbar -x <file>` to back it up. Its public half is `SUPublicEDKey` in `Info.plist`.
 - Sparkle is pinned exactly in `Package.swift`, so the `sign_update` given the key is the one `Package.resolved` names. Upgrade it on purpose.
-- The Developer ID certificate expires on 1 Feb 2027. Make a new one (Xcode → Settings → Accounts → Manage Certificates) before then, or releases stop signing.
+- The Developer ID certificate expires on 3 Jan 2028. Make a new one before then (developer.apple.com → Certificates → Developer ID Application, G2, from a Keychain Access signing request), or releases stop signing.
 
 ## Rules
 
