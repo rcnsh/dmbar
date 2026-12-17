@@ -46,8 +46,29 @@ BUILD=${BUILD:-$(git rev-list --count HEAD)}
 # Sign with the Developer ID when it is in the keychain, else ad hoc. A stable
 # identity keeps the notification and login-item permissions across rebuilds.
 # SIGN_IDENTITY=- forces an ad hoc build.
+#
+# By SHA-1 hash, not name: a renewed certificate has the same name as the one
+# it replaces, and codesign refuses a name that matches two. Of the valid
+# identities, the one whose certificate expires last wins.
+newest_developer_id() {
+  valid=$(security find-identity -v -p codesigning | awk '/Developer ID Application/ {print $2}')
+  pem= hash=
+  security find-certificate -a -c "Developer ID Application" -Z -p 2>/dev/null |
+    while IFS= read -r line; do
+      case $line in
+        "SHA-1 hash: "*) hash=${line#SHA-1 hash: }; pem= ;;
+        "-----BEGIN CERTIFICATE-----") pem=$line ;;
+        "-----END CERTIFICATE-----")
+          end=$(printf '%s\n%s\n' "$pem" "$line" | openssl x509 -noout -enddate | cut -d= -f2)
+          case $valid in *"$hash"*) echo "$(date -j -f '%b %e %T %Y %Z' "$end" +%s) $hash" ;; esac
+          pem= ;;
+        *) [ -n "$pem" ] && pem="$pem
+$line" ;;
+      esac
+    done | sort -rn | awk '{print $2; exit}'
+}
 if [ -z "${SIGN_IDENTITY:-}" ]; then
-  SIGN_IDENTITY=$(security find-identity -v -p codesigning | awk -F'"' '/Developer ID Application/ {print $2; exit}')
+  SIGN_IDENTITY=$(newest_developer_id)
 fi
 [ "$SIGN_IDENTITY" = - ] && SIGN_IDENTITY=""
 TS=--timestamp=none

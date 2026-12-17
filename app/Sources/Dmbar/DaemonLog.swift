@@ -13,8 +13,8 @@ import os
 /// trims itself, and the last few kept in memory so a daemon that fails to
 /// start can say why. Nothing is written to disk by dmbar.
 ///
-/// Read it with `log show --predicate 'subsystem == "sh.rcn.dmbar"' --last 1h`
-/// (or `log stream` with the same predicate).
+/// Read it with `/usr/bin/log show --predicate 'subsystem == "sh.rcn.dmbar"' --last 1h`
+/// (or `/usr/bin/log stream` with the same predicate).
 nonisolated final class DaemonLog: Sendable {
     /// How many lines `tail` keeps.
     static let keep = 50
