@@ -45,7 +45,7 @@ cd dmbar
 make install    # builds dmbar.app, copies it to /Applications and opens it
 ```
 
-Log in on Instagram's own page from the welcome screen. The session is kept on your Mac, encrypted under a key in your Keychain, in `~/Library/Application Support/dmbar`. The daemon's log is `~/Library/Logs/dmbar/dmbard.log`.
+Log in on Instagram's own page from the welcome screen. The session is kept on your Mac, encrypted under a key in your Keychain, in `~/Library/Application Support/dmbar`. The daemon logs to macOS's unified log, not a file: `log show --predicate 'subsystem == "sh.rcn.dmbar"' --last 1h`.
 
 The build is signed with your Developer ID if one is in your keychain, and ad hoc otherwise.
 

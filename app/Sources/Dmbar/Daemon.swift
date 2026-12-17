@@ -36,14 +36,8 @@ final class Daemon {
     private var stdin: Pipe?
     /// How long a new daemon gets to say where it listens.
     static let readyTimeout: Duration = .seconds(15)
-    /// Past this size the log starts again.
-    private static let maxLogBytes = 2_000_000
-
-    static var logURL: URL {
-        let dir = FileManager.default.urls(for: .libraryDirectory, in: .userDomainMask)[0].appending(path: "Logs/dmbar")
-        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        return dir.appending(path: "dmbard.log")
-    }
+    /// The daemon's stderr: the unified log, not a file (see `DaemonLog`).
+    let log = DaemonLog()
 
     func start() async throws -> Endpoint {
         let env = ProcessInfo.processInfo.environment
@@ -60,17 +54,10 @@ final class Daemon {
         p.executableURL = exe
         p.arguments = ["-exit-with-stdin"] + (env["DMBAR_DEMO"] == nil ? [] : ["-demo"])
         p.environment = env.merging(["DMBAR_TOKEN": token]) { $1 }
-        let input = Pipe(), output = Pipe()
+        let input = Pipe(), output = Pipe(), errors = Pipe()
         p.standardInput = input
         p.standardOutput = output
-        // Appended to, so a daemon that keeps failing doesn't erase why.
-        let size = (try? FileManager.default.attributesOfItem(atPath: Self.logURL.path)[.size] as? Int) ?? 0
-        if size == 0 || size > Self.maxLogBytes {
-            FileManager.default.createFile(atPath: Self.logURL.path, contents: nil)
-        }
-        let log = try FileHandle(forWritingTo: Self.logURL)
-        try log.seekToEnd()
-        p.standardError = log
+        p.standardError = errors
         p.terminationHandler = { [weak self] _ in
             Task { @MainActor in
                 guard let self, self.process === p else { return }
@@ -81,6 +68,7 @@ final class Daemon {
         try p.run()
         process = p
         stdin = input
+        let stderrDone = log.drain(errors)
 
         // The first line of stdout is {"addr":"127.0.0.1:port"}. A daemon
         // that never prints it is stopped, which closes the pipe and ends
@@ -100,10 +88,9 @@ final class Daemon {
             }
         }
         process = nil
-        // It exited without saying where it listens; its log says why.
-        let tail = (try? String(contentsOf: Self.logURL, encoding: .utf8))?
-            .split(separator: "\n").last.map(String.init) ?? ""
-        throw Failure.noAddress(tail)
+        // It exited without saying where it listens; its last line says why.
+        await stderrDone.value
+        throw Failure.noAddress(log.tail.last ?? "")
     }
 
     func stop() {

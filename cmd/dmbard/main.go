@@ -65,7 +65,11 @@ func run() error {
 	if err != nil {
 		return fmt.Errorf("-log-level: %w", err)
 	}
-	log := zerolog.New(zerolog.ConsoleWriter{Out: os.Stderr, TimeFormat: time.TimeOnly}).Level(lvl).With().Timestamp().Logger()
+	// Colour only on a terminal: under the app, stderr is a pipe into the
+	// unified log, where escape codes would show as text.
+	fi, _ := os.Stderr.Stat()
+	tty := fi != nil && fi.Mode()&os.ModeCharDevice != 0
+	log := zerolog.New(zerolog.ConsoleWriter{Out: os.Stderr, TimeFormat: time.TimeOnly, NoColor: !tty}).Level(lvl).With().Timestamp().Logger()
 
 	host, _, err := net.SplitHostPort(*addr)
 	if ip := net.ParseIP(host); err != nil || ip == nil || !ip.IsLoopback() {
